@@ -32,7 +32,7 @@ local Lumen = {
 	IsMobile = isMobile,
 	Toggled = true,
 	Unloaded = false,
-	GlobalSearch = false,
+	GlobalSearch = true,
 	NotifyOnError = false,
 	ShowCustomCursor = false,
 	ForceCheckbox = false,
@@ -58,7 +58,7 @@ local Lumen = {
 		CornerRadius = 12,
 		CompactSidebar = false,
 		SidebarWidth = 210,
-		TopAccentLine = true,
+		TopAccentLine = false,
 		AmbientGlow = true,
 		AmbientGlowAlpha = 0.89,
 		CardHoverGlow = true,
@@ -72,7 +72,7 @@ local Lumen = {
 		BackgroundScale = "Crop",
 		Blur = false,
 		BlurSize = 14,
-		UnlockMouse = false,
+		UnlockMouse = true,
 		WindowAnimStyle = "Scale & Slide",
 		WindowAnimSpeed = 0.32,
 		TabAnimStyle = "Slide Bottom",
@@ -238,6 +238,27 @@ Lumen.Theme = T
 Lumen.Themes = Themes
 Lumen.Fonts = Fonts
 
+if isfile and readfile and isfile(Lumen.Folder .. "/last_theme.json") then
+	pcall(function()
+		local data = HttpService:JSONDecode(readfile(Lumen.Folder .. "/last_theme.json"))
+		if type(data) == "table" then
+			if data.Theme and Themes[data.Theme] then
+				for k, v in Themes[data.Theme] do
+					T[k] = v
+				end
+			end
+			for _, k in {"Accent", "Back", "Side", "Panel", "Raised", "Hover", "Stroke", "Text", "Muted"} do
+				if type(data[k]) == "string" then
+					local ok, col = pcall(Color3.fromHex, data[k])
+					if ok and col then
+						T[k] = col
+					end
+				end
+			end
+		end
+	end)
+end
+
 local FONT = Font.new(Fonts.Inter, Enum.FontWeight.Medium)
 local FONT_B = Font.new(Fonts.Inter, Enum.FontWeight.SemiBold)
 local FONT_X = Font.new(Fonts.Inter, Enum.FontWeight.Bold)
@@ -386,12 +407,35 @@ local function refreshTheme(syncControls)
 	end
 end
 
+local function saveLastTheme(name)
+	if writefile then
+		pcall(function()
+			if makefolder and isfolder and not isfolder(Lumen.Folder) then
+				makefolder(Lumen.Folder)
+			end
+			writefile(Lumen.Folder .. "/last_theme.json", HttpService:JSONEncode({
+				Theme = type(name) == "string" and name or nil,
+				Accent = T.Accent:ToHex(),
+				Back = T.Back:ToHex(),
+				Side = T.Side:ToHex(),
+				Panel = T.Panel:ToHex(),
+				Raised = T.Raised:ToHex(),
+				Hover = T.Hover:ToHex(),
+				Stroke = T.Stroke:ToHex(),
+				Text = T.Text:ToHex(),
+				Muted = T.Muted:ToHex(),
+			}))
+		end)
+	end
+end
+
 function Lumen:SetThemeColor(key, color)
 	if not T[key] then
 		return
 	end
 	T[key] = color
 	refreshTheme(false)
+	saveLastTheme()
 end
 
 function Lumen:SetTheme(theme)
@@ -403,11 +447,13 @@ function Lumen:SetTheme(theme)
 		T[k] = v
 	end
 	refreshTheme(true)
+	saveLastTheme(type(theme) == "string" and theme or nil)
 end
 
 function Lumen:SetAccent(color)
 	T.Accent = color
 	refreshTheme(true)
+	saveLastTheme()
 end
 
 function Lumen:SetFont(name)
@@ -5768,6 +5814,11 @@ function Hub:_refreshMouse()
 	local unlock = Lumen.Config.UnlockMouse and any
 	self.ModalButton.Visible = unlock
 	self.ModalButton.Modal = unlock
+	if unlock then
+		pcall(function()
+			UIS.MouseIconEnabled = true
+		end)
+	end
 end
 
 function Hub:SetScale(scale)
@@ -6527,6 +6578,13 @@ function Hub:Notify(o)
 	local title = o.Title or o.Name or "Notification"
 	local content = o.Content or o.Description or o.Text
 	local duration = o.Duration or o.Time or Lumen.Config.ToastDuration or 4
+	local dedupKey = tostring(title) .. "|" .. tostring(content or "")
+	local now = tick()
+	self._lastNotif = self._lastNotif or {}
+	if self._lastNotif[dedupKey] and now - self._lastNotif[dedupKey] < 1.5 then
+		return
+	end
+	self._lastNotif[dedupKey] = now
 
 	table.insert(self.History, 1, {Title = title, Content = content, Type = o.Type or "Info", Time = os.time()})
 	if #self.History > 50 then
@@ -6765,7 +6823,7 @@ function Hub:KeybindList(o)
 	})
 	local chev = center(icon(collapseBtn, "chevron-down", 13, "Muted"))
 	local dividerLine = create("Frame", {Parent = frame, Size = UDim2.new(1, 0, 0, 1), BorderSizePixel = 0, LayoutOrder = 2, Theme = {BackgroundColor3 = "Stroke"}})
-	drag(headHit, frame)
+	drag(head, frame)
 	local rows = create("Frame", {
 		Parent = frame,
 		Size = UDim2.fromScale(1, 0),
@@ -6820,7 +6878,7 @@ function Hub:KeybindList(o)
 				r = {Row = row, Dot = dot, Name = name, Key = key}
 				made[entry] = r
 			end
-			local bound = entry.Bind.Value ~= UNKNOWN or entry.Bind.Mode == "Always"
+			local bound = (entry.Bind.EnumValue and entry.Bind.EnumValue ~= UNKNOWN) or entry.Bind.Mode == "Always"
 			local on = bound and entry.Active()
 			local show = bound and (not activeOnly or on)
 			r.Row.Visible = show
