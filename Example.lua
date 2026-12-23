@@ -3,7 +3,7 @@ local Lumen = loadstring(game:HttpGet("https://raw.githubusercontent.com/hxracan
 
 local Hub = Lumen.new({
 	Name = "Lumen UI library",
-	Sub = "Currently Loading.. (made by huracan dont skid)",
+	Sub = "Currently Loading.. (made by huracan dont yap.)",
 	Key = Enum.KeyCode.RightShift,
 	Theme = "Carbon",
 	Watermark = true,
@@ -30,8 +30,8 @@ local Main = Hub:Window({
 })
 
 local RadarWin = Hub:Window({
-	Name = "Entity Inspector",
-	Sub = "Live Telemetry",
+	Name = "boom boom",
+	Sub = "boom boom",
 	Icon = "radar",
 	Size = UDim2.fromOffset(500, 380),
 	Position = UDim2.fromOffset(880, 110),
