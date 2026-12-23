@@ -321,8 +321,8 @@ local WorldSec = Visuals:Section({
 })
 
 local AmbToggle = WorldSec:Toggle({
-	Name = "Custom Ambient",
-	Description = "Overrides world lighting and outdoor tint",
+	Name = "ewqrwetgretgterg",
+	Description = "ferwrtwert",
 	Default = false,
 	Flag = "World_Ambient",
 })
@@ -382,7 +382,7 @@ RadarInfo:Paragraph("okay")
 
 Hub:Settings(Main)
 Hub:Notify({
-	Title = "lumen library is ready.",
+	Title = "lumen lib is raedy",
 	Text = "rightshift or toggle pill on mobile",
 	Type = "Success",
 	Time = 4,
